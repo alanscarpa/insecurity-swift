@@ -1,0 +1,13 @@
+rules_version = '2';
+
+// Each person's photos, under their own ID. Only they can see, add or remove them.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /images/{uid}/{photo} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+    }
+  }
+}
